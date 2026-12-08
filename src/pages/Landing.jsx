@@ -22,7 +22,7 @@ export default function Landing() {
           <p className="eyebrow">Sistema de classificação · Nen</p>
           <h1 className="hero-title">Qual é a sua afinidade&nbsp;Nen?</h1>
           <p className="hero-lead">
-            Transforme o seu resultado do 16Personalities em uma avaliação de afinidade: uma das seis categorias do Nen,
+            Transforme o seu resultado do <a href="https://www.16personalities.com/free-personality-test" target="_blank" rel="noopener noreferrer" style={{ color: 'inherit', textDecoration: 'inherit' }}>16Personalities</a> em uma avaliação de afinidade: uma das seis categorias do Nen,
             com o teste da água, o perfil comportamental segundo a teoria de Hisoka e o hexágono de afinidades.
           </p>
           <div className="btn-row">
