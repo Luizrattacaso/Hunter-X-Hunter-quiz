@@ -58,3 +58,32 @@ export function decodeValues(text) {
     return r.ok ? r.value : null
   })
 }
+
+// ---- 5-axis user vector -------------------------------------------------------------------
+// Axis order matches DIMENSIONS. `AXIS_FIRST` is the pole that maps to +1 on each axis.
+export const AXIS_FIRST = ['E', 'N', 'T', 'J', 'A']
+
+// Magnitude used when a percentage is omitted: equivalent to 70% on the chosen pole.
+export const OMITTED_MAGNITUDE = 0.4
+
+// Builds the 5-axis vector in [-1, 1] from MBTI letters, the A/T identity and optional percentages.
+// - pct in [50, 100] on the chosen pole → magnitude = (pct - 50) / 50.
+// - pct < 50 means the user sits on the OTHER pole → the sign is inverted, magnitude = (50 - pct) / 50.
+// - pct omitted → magnitude OMITTED_MAGNITUDE.
+// - identity missing (no -A/-T and no `ip`) → 0 on that axis (we do not know the side).
+export function toAxisVector(type, identity, values = null) {
+  const letters = [type?.[0], type?.[1], type?.[2], type?.[3], identity]
+  return AXIS_FIRST.map((first, i) => {
+    const letter = letters[i]
+    if (!letter) return 0
+    const sign = letter.toUpperCase() === first ? 1 : -1
+    const pct = values?.[i]
+    if (pct === null || pct === undefined) return sign * OMITTED_MAGNITUDE
+    const d = (clampPct(pct) - 50) / 50
+    if (d === 0) return 0 // avoid -0 from a negated sign
+    // Keep the sign of the chosen pole when pct >= 50; invert it when the user typed < 50.
+    return d >= 0 ? sign * Math.min(d, 1) : -sign * Math.min(-d, 1)
+  })
+}
+
+const clampPct = (n) => Math.min(100, Math.max(0, n))

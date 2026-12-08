@@ -5,6 +5,7 @@ import NenTypeIcon from './NenTypeIcon.jsx'
 import CharacterSprite from './CharacterSprite.jsx'
 import { hasSprite } from '../data/characterSprites.js'
 import { leadCharacter, mainReferences, CONFIDENCE } from '../data/nenCharacters.js'
+import { formatPct } from '../lib/affinity.js'
 
 // Geometry in a 100 x 110 box; HTML nodes are positioned with the same coordinates in %.
 const W = 100
@@ -17,7 +18,14 @@ const angleOf = (i) => ((-90 + 60 * i) * Math.PI) / 180
 const vertex = (i, r = R) => [CX + r * Math.cos(angleOf(i)), CY + r * Math.sin(angleOf(i))]
 const pts = (list) => list.map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`).join(' ')
 
-const modifierText = (m) => (m > 0.15 ? 'reforçada pelo seu perfil' : m < -0.15 ? 'atenuada pelo seu perfil' : 'neutra no seu perfil')
+const ROLE_TEXT = {
+  primary: 'Predominante',
+  secondary: 'Inclinação do seu perfil',
+  neighbor: 'Vizinha da predominante',
+  distant: 'Afastada do seu perfil',
+  latent: 'Latente (0%)',
+}
+const roleText = (role) => ROLE_TEXT[role] ?? ''
 
 // Original Nen emblem: ring, small hexagon and six ticks (animated slowly via CSS).
 function NenSymbol() {
@@ -124,7 +132,7 @@ export default function NenHexagon({ visuals, focusId = null, showPanel = true, 
           const dim = active && !isActive
           const isSelected = (selected ?? focusId) === t.key
           const lead = showCharacters ? leads[t.key] : null
-          const label = `${t.namePt}: afinidade ${item.official}%${visuals.active ? `, ${modifierText(item.modifier)}` : ''}${item.isPrimary ? '. Categoria predominante' : ''}${lead ? `. Personagem de referência: ${lead.name}` : ''}`
+          const label = `${t.namePt}: afinidade ${formatPct(item.official)}, ${roleText(item.role)}${lead ? `. Personagem de referência: ${lead.name}` : ''}`
           return (
             <button
               key={t.key}
@@ -170,12 +178,12 @@ export default function NenHexagon({ visuals, focusId = null, showPanel = true, 
               <ul className="hex-panel-meta">
                 <li>
                   <span className="meta-label">Afinidade</span>
-                  <strong>{activeItem.official}%</strong>
+                  <strong>{formatPct(activeItem.official)}</strong>
                 </li>
                 {visuals.active && (
                   <li>
                     <span className="meta-label">No seu perfil</span>
-                    <strong>{modifierText(activeItem.modifier)}</strong>
+                    <strong>{roleText(activeItem.role)}</strong>
                   </li>
                 )}
                 {activeItem.isPrimary && <li><span className="meta-label">Posição</span><strong>Categoria predominante</strong></li>}

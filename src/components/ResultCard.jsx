@@ -1,6 +1,6 @@
 import { NEN_BY_KEY, formatRegistry } from '../data/nenTypes.js'
 import { nenVars } from '../lib/nenStyle.js'
-import { computeAffinityVisuals } from '../lib/affinity.js'
+import { computeAffinityVisuals, formatPct } from '../lib/affinity.js'
 import { polesFor, hasAnyValue } from '../lib/percentages.js'
 import AuraEffect from './AuraEffect.jsx'
 import NenHexagon from './NenHexagon.jsx'
@@ -16,11 +16,12 @@ import CharacterShowcase from './CharacterShowcase.jsx'
 export default function ResultCard({ type, identity, profile, values = null, identityPole = null }) {
   const label = identity ? `${type}-${identity}` : type
   const primary = NEN_BY_KEY[profile.primary]
-  const secondary = NEN_BY_KEY[profile.secondary]
+  const secondaryKey = profile.affinityProfile?.secondary ?? null // only shown when not a pure type
+  const secondary = secondaryKey ? NEN_BY_KEY[secondaryKey] : null
   const poles = polesFor(type, identity, identityPole)
   const provided = hasAnyValue(values)
-  const visuals = computeAffinityVisuals(profile, provided ? values : null, poles)
-  const ariaLabel = `Hexágono de afinidades Nen de ${label}. Predominante: ${primary.namePt}, ${profile.percentages[primary.key]}%. Secundária: ${secondary.namePt}, ${profile.percentages[secondary.key]}%.`
+  const visuals = computeAffinityVisuals(profile, provided)
+  const ariaLabel = `Hexágono de afinidades Nen de ${label}. ${profile.label}.${profile.hasLatentSpecialization ? ' Especialização latente.' : ''}`
 
   return (
     <article className="result" style={nenVars(primary.key)}>
@@ -33,7 +34,10 @@ export default function ResultCard({ type, identity, profile, values = null, ide
             <div className="icon-frame icon-frame--lg"><NenTypeIcon nenId={primary.key} scale={3} decorative /></div>
             <div>
               <p className="result-kicker">Categoria predominante</p>
-              <h1 className="result-title">{primary.namePt}</h1>
+              <h1 className="result-title">{profile.label}</h1>
+              {profile.hasLatentSpecialization && (
+                <p className="latent-badge" role="note">Especialização latente: potencial para despertar, sem eficiência nesta categoria.</p>
+              )}
               <p className="result-alt">{primary.altPt} · {primary.nameEn}</p>
             </div>
           </div>
@@ -41,17 +45,13 @@ export default function ResultCard({ type, identity, profile, values = null, ide
           <div className="chip-row reveal" style={{ '--d': '220ms' }}>
             {primary.personality.traits.map((tr) => <span className="trait" key={tr}>{tr}</span>)}
           </div>
-          <p className="result-second reveal" style={{ '--d': '280ms' }}>
-            Afinidade secundária: <NenTypeBadge nenId={secondary.key} /> <span className="muted">({profile.percentages[secondary.key]}%)</span>
-          </p>
+          {secondary && (
+            <p className="result-second reveal" style={{ '--d': '280ms' }}>
+              Afinidade secundária: <NenTypeBadge nenId={secondary.key} /> <span className="muted">({formatPct(profile.percentages[secondary.key])})</span>
+            </p>
+          )}
         </div>
       </section>
-
-      {profile.usedFallback && (
-        <p className="warning" role="note">
-          Atenção: {type} não consta na matriz. Este resultado usa um mapeamento provisório (→ {primary.namePt}) e serve apenas como referência.
-        </p>
-      )}
 
       <section className="panel" aria-labelledby="hex-title">
         <div className="panel-head">
@@ -75,7 +75,7 @@ export default function ResultCard({ type, identity, profile, values = null, ide
                 <li key={n.id} style={nenVars(n.id)}>
                   <span className="nearby-pos">{i + 1}º</span>
                   <a className="nearby-name" href={`#/enciclopedia/${n.id}`}>{t.namePt}</a>
-                  <span className="nearby-pct">{n.official}%</span>
+                  <span className="nearby-pct">{formatPct(n.official)}</span>
                   <div className="nearby-bar" aria-hidden="true"><div style={{ width: `${n.official}%` }} /></div>
                 </li>
               )

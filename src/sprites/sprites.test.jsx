@@ -91,7 +91,7 @@ describe('result with 16Personalities percentages', () => {
     const html = renderToStaticMarkup(<ResultCard type="INTJ" identity="A" profile={profile} />)
     expect(html).toContain('Visualização padrão')
     expect(html).not.toContain('class="meters"')
-    expect(html).toContain('<h1 class="result-title">Materialização</h1>')
+    expect(html).toContain('<h1 class="result-title">Manipulação (Puro)</h1>')
   })
 
   it('with percentages shows only the provided values and keeps the official type', () => {
