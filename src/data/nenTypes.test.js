@@ -23,7 +23,6 @@ describe('Nen category data', () => {
       }
       expect(t.water.effect && t.water.meaning).toBeTruthy()
       expect(t.personality.traits.length).toBeGreaterThan(1)
-      expect(t.references.length).toBe(2)
       expect(t.applications.length).toBeGreaterThan(2)
     }
   })

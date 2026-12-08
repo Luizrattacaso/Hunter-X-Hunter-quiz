@@ -3,6 +3,7 @@ export default function ProgressIndicator({ steps, current }) {
   const pct = steps.length > 1 ? (current / (steps.length - 1)) * 100 : 100
   return (
     <nav className="progress" aria-label="Progresso da análise">
+      <p className="sr-only" role="status" aria-live="polite">Etapa {current + 1} de {steps.length}: {steps[current]}</p>
       <div className="progress-track" aria-hidden="true"><div className="progress-fill" style={{ width: `${pct}%` }} /></div>
       <ol className="progress-steps">
         {steps.map((label, i) => (

@@ -1,10 +1,10 @@
-import CharacterSprite from './CharacterSprite.jsx'
+import OriginalFigure from './OriginalFigure.jsx'
 
 export default function CharacterCard({ character }) {
   return (
     <li className="char-card">
       <div className="char-frame">
-        <CharacterSprite spriteId={character.sprite} scale={3} label={`Pixel art de ${character.name}`} />
+        <OriginalFigure spriteId={character.sprite} scale={3} label={`Pixel art de ${character.name}`} />
       </div>
       <div className="char-info">
         <strong className="char-name">{character.name}</strong>

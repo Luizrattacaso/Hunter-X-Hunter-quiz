@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState, useEffect } from 'react'
 import UrlInput from '../components/UrlInput.jsx'
 import TypeSelector from '../components/TypeSelector.jsx'
 import ProgressIndicator from '../components/ProgressIndicator.jsx'
@@ -20,6 +20,15 @@ export default function TestPage() {
   const [raw, setRaw] = useState(['', '', '', '', ''])
   const [identityPole, setIdentityPole] = useState(null)
   const [errors, setErrors] = useState([null, null, null, null, null])
+  const inputRefs = useRef([])
+  const [focusErr, setFocusErr] = useState(false)
+
+  // After a failed validation, move focus to the first invalid field (its message is tied via aria-describedby).
+  useEffect(() => {
+    if (!focusErr) return
+    inputRefs.current[errors.findIndex(Boolean)]?.focus()
+    setFocusErr(false)
+  }, [focusErr, errors])
 
   const parsed = useMemo(() => (url.trim() ? parseMbti(url) : null), [url])
   const source = parsed ? 'url' : manualType ? 'manual' : null
@@ -53,7 +62,7 @@ export default function TestPage() {
     let hash = `#/resultado/${label}`
     if (!skip) {
       const result = validateAll(raw)
-      if (!result.valid) { setErrors(result.errors); return }
+      if (!result.valid) { setErrors(result.errors); setFocusErr(true); return }
       if (hasAnyValue(result.values)) {
         const params = new URLSearchParams({ d: encodeValues(result.values) })
         if (!identity && identityPole) params.set('ip', identityPole)
@@ -81,12 +90,12 @@ export default function TestPage() {
         )}
         {step === 1 && (
           <QuestionCard
-            id="q2" number={2} total={2}
+            id="q2" number={2} total={2} focusOnMount
             title={`Quais são as porcentagens do seu ${label}?`}
             hint="Opcional. Digite o valor exibido no seu resultado para cada dimensão. Elas personalizam o hexágono, mas não mudam a categoria de Nen."
           >
             <PercentageInput
-              raw={raw} errors={errors} poles={poles} onChange={handleField}
+              inputRefs={inputRefs} raw={raw} errors={errors} poles={poles} onChange={handleField}
               identityKnown={!!identity} identityPole={identityPole} onIdentityPole={setIdentityPole}
             />
             <p className="muted small">Campos em branco usam o padrão: nenhuma influência na visualização.</p>
