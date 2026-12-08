@@ -41,6 +41,10 @@ export const SPRITE_TABLE = [
   // leorio.png has an opaque blue background: the derived copy (background keyed out) is used.
   { characterId: 'leorio', characterName: 'Leorio', sprite: 'derived/leorio.png', matchType: 'normalized' },
   { characterId: 'franklin', characterName: 'Franklin Bordeau', sprite: 'Franklin Bordeau.png', matchType: 'exact' },
+  { characterId: 'Zeno', characterName: 'Zeno Zoldyck', sprite: 'Zeno Zoldyck.png', matchType: 'exact' },
+  { characterId: 'uvogin', characterName: 'Uvogin', sprite: 'Uvogin.png', matchType: 'exact' },
+  { characterId: 'neferpitou', characterName: 'Neferpitou', sprite: 'Neferpitou.png', matchType: 'exact' },
+  { characterId: 'morel', characterName: 'Morel', sprite: 'Morel.png', matchType: 'exact' },
 ]
 
 const BY_ID = Object.fromEntries(SPRITE_TABLE.map((r) => [r.characterId, r]))

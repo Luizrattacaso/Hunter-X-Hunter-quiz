@@ -7,7 +7,7 @@ test('1. landing → teste → resultado com porcentagens → hexágono → fich
   await page.getByRole('link', { name: /iniciar|começar|fazer|análise|teste/i }).first().click()
   await expect(page).toHaveURL(/#\/teste/)
   await startTest(page)
-  const fields = ['Energia', 'Mente', 'Natureza', 'Táticas']
+  const fields = ['Energia', 'Mente', 'Natureza', 'Abordagem']
   const values = ['62', '71', '38', '55']
   for (const [i, f] of fields.entries()) await page.getByLabel(new RegExp(`^${f}`)).fill(values[i])
   await page.getByLabel(/^Identidade/).fill('70')
