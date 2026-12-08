@@ -1,0 +1,56 @@
+/* Design tokens: the only place raw values live. Category colours come from data (nenVars). */
+:root {
+  /* surfaces */
+  --bg: #101114;
+  --bg-2: #17191E;
+  --surface: #20232A;
+  --surface-2: #272b33;
+  --border: #30343D;
+  --border-strong: #454a55;
+  /* text */
+  --text: #F2F2F0;
+  --text-2: #A3A7B0;
+  --text-3: #737985; /* decorative / large text only (below 4.5:1 on surfaces) */
+  --focus: #F2F2F0;
+  --danger: #ff8a80;
+  --ok: #8be0a4;
+  --warn-bg: #2b2412;
+  --warn-border: #7a6320;
+
+  /* defaults for components used outside a category scope */
+  --nen: #F2F2F0;
+  --nen-2: #A3A7B0;
+  --nen-accent: #F2F2F0;
+  --nen-bg: #20232A;
+  --nen-grad: linear-gradient(135deg, #454a55, #F2F2F0);
+
+  /* type */
+  --font-display: 'Barlow Condensed', 'Arial Narrow', 'Roboto Condensed', system-ui, sans-serif;
+  --font-body: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --fs-xs: .8125rem;
+  --fs-sm: .9375rem;
+  --fs-md: 1rem;
+  --fs-lg: 1.125rem;
+  --fs-xl: clamp(1.5rem, 1.2rem + 1.4vw, 2.125rem);
+  --fs-2xl: clamp(2.25rem, 1.5rem + 3.6vw, 4.25rem);
+  --fs-3xl: clamp(2.75rem, 1.6rem + 5.4vw, 5.5rem);
+
+  /* spacing (4px base) */
+  --s-1: .25rem; --s-2: .5rem; --s-3: .75rem; --s-4: 1rem; --s-5: 1.5rem;
+  --s-6: 2rem; --s-7: 3rem; --s-8: 4.5rem;
+
+  /* shape */
+  --r-sm: 6px; --r-md: 10px; --r-lg: 14px;
+  --shadow-1: 0 1px 0 rgba(255,255,255,.04) inset, 0 8px 24px rgba(0,0,0,.35);
+  --shadow-2: 0 1px 0 rgba(255,255,255,.06) inset, 0 16px 40px rgba(0,0,0,.45);
+
+  /* motion */
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --t-fast: 140ms;
+  --t-med: 260ms;
+  --t-slow: 520ms;
+
+  /* layout (mirror in @media queries: 600 / 900 / 1200) */
+  --content: 1120px;
+  --gutter: clamp(1rem, 4vw, 2rem);
+}

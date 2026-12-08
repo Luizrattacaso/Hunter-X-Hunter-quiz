@@ -1,0 +1,60 @@
+// 16Personalities dimension percentages: definitions, input validation, URL (de)serialisation.
+// Presentation only — nothing here changes the official Nen type.
+
+// Order matters: it is the order of the form fields and of the serialised list.
+export const DIMENSIONS = [
+  { key: 'energy',  letterIdx: 0, poles: { E: 'Extrovertido', I: 'Introvertido' }, first: 'E', title: 'Energia' },
+  { key: 'mind',    letterIdx: 1, poles: { N: 'Intuitivo', S: 'Observador' },       first: 'N', title: 'Mente' },
+  { key: 'nature',  letterIdx: 2, poles: { T: 'Pensativo', F: 'Emotivo' },          first: 'T', title: 'Natureza' },
+  { key: 'tactics', letterIdx: 3, poles: { J: 'Julgador', P: 'Prospectivo' },       first: 'J', title: 'Táticas' },
+  { key: 'identity', letterIdx: null, poles: { A: 'Assertivo', T: 'Turbulento' },   first: 'A', title: 'Identidade' },
+]
+
+// Pole (letter) the user sits on for each dimension, given type and identity.
+// `identityPole` is only used when the type came without a -A/-T suffix.
+export function polesFor(type, identity, identityPole = null) {
+  return DIMENSIONS.map((d) => {
+    if (d.key === 'identity') return identity ?? identityPole ?? null
+    return type?.[d.letterIdx]?.toUpperCase() ?? null
+  })
+}
+
+export const poleLabel = (dim, pole) => dim.poles[pole] ?? null
+
+// Parses one field. Empty → { ok: true, value: null } (skipped; default applies).
+// Accepts "62", "62%", "62,5". Valid range 0–100.
+export function parsePercent(raw) {
+  if (raw === null || raw === undefined) return { ok: true, value: null }
+  const text = String(raw).trim().replace('%', '').replace(',', '.').trim()
+  if (text === '') return { ok: true, value: null }
+  if (!/^\d+(\.\d+)?$/.test(text)) {
+    return { ok: false, value: null, error: 'Digite apenas números, de 0 a 100.' }
+  }
+  const n = Number(text)
+  if (n < 0 || n > 100) return { ok: false, value: null, error: 'O valor deve estar entre 0 e 100.' }
+  return { ok: true, value: n }
+}
+
+// Validates all raw fields. Returns { values: (number|null)[], errors: (string|null)[], valid }.
+export function validateAll(rawList) {
+  const results = DIMENSIONS.map((_, i) => parsePercent(rawList?.[i]))
+  return {
+    values: results.map((r) => (r.ok ? r.value : null)),
+    errors: results.map((r) => (r.ok ? null : r.error)),
+    valid: results.every((r) => r.ok),
+  }
+}
+
+export const hasAnyValue = (values) => Array.isArray(values) && values.some((v) => v !== null && v !== undefined)
+
+// Serialises values for the URL hash: "62,71,,55,70" (empty = skipped).
+export const encodeValues = (values) => values.map((v) => (v === null || v === undefined ? '' : String(v))).join(',')
+
+export function decodeValues(text) {
+  if (!text) return DIMENSIONS.map(() => null)
+  const parts = String(text).split(',')
+  return DIMENSIONS.map((_, i) => {
+    const r = parsePercent(parts[i])
+    return r.ok ? r.value : null
+  })
+}
