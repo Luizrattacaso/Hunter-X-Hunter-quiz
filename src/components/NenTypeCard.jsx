@@ -22,7 +22,7 @@ export default function NenTypeCard({ nenId }) {
       <p className="tcard-summary">{t.summary}</p>
       <dl className="tcard-data">
         <div><dt>Teste da água</dt><dd>{t.water.effect}</dd></div>
-        <div><dt>Perfil</dt><dd>{t.personality.traits.join(' · ')}</dd></div>
+        <div><dt>Perfil segundo Hisoka</dt><dd>{t.personality.traits.join(' · ')}</dd></div>
       </dl>
       <div className="tcard-motif"><WaterDivination nenId={nenId} size="sm" showCaption={false} /></div>
       <span className="tcard-cta" aria-hidden="true">Abrir ficha →</span>

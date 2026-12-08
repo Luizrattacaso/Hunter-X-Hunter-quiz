@@ -1,2 +1,6 @@
 node_modules
 dist
+
+# e2e artefacts
+e2e/.results/
+playwright-report/

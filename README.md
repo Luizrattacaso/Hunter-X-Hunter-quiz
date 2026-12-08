@@ -9,6 +9,7 @@ npm install
 npm run dev      # development server
 npm run build    # static output in dist/
 npm test         # Vitest unit tests
+npm run test:e2e # Playwright (builds, serves locally, 375/768/1440 px, no external requests)
 ```
 
 ## Deploy to Vercel
@@ -37,3 +38,9 @@ npm test         # Vitest unit tests
 1. **Conjuration:** the matrix row originally labelled "Materialization" is stored under `conjuracao` to match `nenTypes.js`. Please confirm that is the intended mapping.
 2. **INFP** is in no matrix row; it uses a fallback (→ Emission) and the result shows a warning.
 3. **Characters** are original placeholder figures with a shared placeholder sprite, to be replaced with real designs.
+
+## Catálogo de personagens e sprites
+
+- `src/data/nenCharacters.js`: catálogo em texto, com `confidence` (confirmado-mangá, quadro-togashi, interpretacao-fa, incerto) e fonte. Personagens `incerto` nunca são referência principal.
+- Sprites: um por categoria (`src/sprites/original/*_?1.js`), gerados por `scripts/gen_sprites.py` e mantidos como grades de texto.
+- Capturas de revisão: `e2e/screenshots/` (geradas por `npm run test:e2e`).

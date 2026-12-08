@@ -3,7 +3,7 @@ import AnswerOption from './AnswerOption.jsx'
 
 // Five percentage fields (one per 16Personalities dimension), labelled with the user's own pole.
 // raw: string[] ; errors: (string|null)[] ; poles: (letter|null)[]
-export default function PercentageInput({ raw, errors, poles, onChange, identityPole, onIdentityPole, identityKnown }) {
+export default function PercentageInput({ inputRefs, raw, errors, poles, onChange, identityPole, onIdentityPole, identityKnown }) {
   return (
     <div className="pct-grid">
       {DIMENSIONS.map((d, i) => {
@@ -31,6 +31,7 @@ export default function PercentageInput({ raw, errors, poles, onChange, identity
             <div className={`pct-box${errors[i] ? ' has-error' : ''}`}>
               <input
                 id={inputId}
+                ref={(el) => { if (inputRefs) inputRefs.current[i] = el }}
                 className="input pct-input"
                 type="text"
                 inputMode="decimal"

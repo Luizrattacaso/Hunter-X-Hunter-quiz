@@ -1,14 +1,18 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { NEN_TYPES, NEN_BY_KEY, formatRegistry } from '../data/nenTypes.js'
 import { nenVars } from '../lib/nenStyle.js'
 import NenTypeIcon from './NenTypeIcon.jsx'
+import CharacterSprite from './CharacterSprite.jsx'
+import { hasSprite } from '../data/characterSprites.js'
+import { leadCharacter, mainReferences, CONFIDENCE } from '../data/nenCharacters.js'
 
 // Geometry in a 100 x 110 box; HTML nodes are positioned with the same coordinates in %.
 const W = 100
 const H = 110
 const CX = 50
 const CY = 52
-const R = 34
+const R = 30 // leaves room outside the ring for the character sprites
+const SPRITE_SIDE = ['top', 'right', 'right', 'bottom', 'left', 'left']
 const angleOf = (i) => ((-90 + 60 * i) * Math.PI) / 180
 const vertex = (i, r = R) => [CX + r * Math.cos(angleOf(i)), CY + r * Math.sin(angleOf(i))]
 const pts = (list) => list.map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`).join(' ')
@@ -37,8 +41,9 @@ function NenSymbol() {
  * focusId: category highlighted by default (the result's primary, or the page's category).
  * Hover (mouse) previews, click/tap/keyboard selects. Others dim slightly.
  */
-export default function NenHexagon({ visuals, focusId = null, showPanel = true, ariaLabel, panelNote }) {
+export default function NenHexagon({ visuals, focusId = null, showPanel = true, ariaLabel, panelNote, showCharacters = true }) {
   const [selected, setSelected] = useState(null)
+  const nodeRefs = useRef({})
   const [hovered, setHovered] = useState(null)
   const active = hovered ?? selected ?? focusId
   const activeType = active ? NEN_BY_KEY[active] : null
@@ -49,6 +54,23 @@ export default function NenHexagon({ visuals, focusId = null, showPanel = true, 
   const dataPts = NEN_TYPES.map((t, i) => vertex(i, R * visuals.byId[t.key].intensity))
   const primaryColor = visuals.primary ? NEN_BY_KEY[visuals.primary].color : '#a3a7b0'
 
+  // Roving tabindex: a single tab stop (the selected node, else the default focus, else the first).
+  const tabStop = selected ?? focusId ?? NEN_TYPES[0].key
+  const moveTo = (index) => {
+    const key = NEN_TYPES[(index + NEN_TYPES.length) % NEN_TYPES.length].key
+    setSelected(key)
+    nodeRefs.current[key]?.focus()
+  }
+  // Arrows walk the ring (adjacent categories); Home/End jump to the ends.
+  const onKeyDown = (e, i) => {
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]
+    if (step) { e.preventDefault(); moveTo(i + step) }
+    else if (e.key === 'Home') { e.preventDefault(); moveTo(0) }
+    else if (e.key === 'End') { e.preventDefault(); moveTo(NEN_TYPES.length - 1) }
+  }
+
+  const leads = useMemo(() => Object.fromEntries(NEN_TYPES.map((t) => [t.key, leadCharacter(t.key, hasSprite)])), [])
+
   const edges = []
   NEN_TYPES.forEach((a, i) => {
     const j = (i + 1) % NEN_TYPES.length
@@ -57,7 +79,7 @@ export default function NenHexagon({ visuals, focusId = null, showPanel = true, 
 
   return (
     <div className="hex-wrap">
-      <div className="hex" style={active ? nenVars(active) : undefined}>
+      <div className="hex" style={active ? nenVars(active) : undefined} role="radiogroup" aria-label="Categorias de Nen. Use as setas para navegar entre categorias adjacentes.">
         <svg className="hex-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={ariaLabel} preserveAspectRatio="xMidYMid meet">
           <polygon className="hex-outline" points={pts(outline)} />
           <polygon className="hex-inner" points={pts(inner)} />
@@ -100,7 +122,9 @@ export default function NenHexagon({ visuals, focusId = null, showPanel = true, 
           const [x, y] = vertex(i)
           const isActive = active === t.key
           const dim = active && !isActive
-          const label = `${t.namePt}: afinidade ${item.official}%${visuals.active ? `, ${modifierText(item.modifier)}` : ''}${item.isPrimary ? '. Categoria predominante' : ''}`
+          const isSelected = (selected ?? focusId) === t.key
+          const lead = showCharacters ? leads[t.key] : null
+          const label = `${t.namePt}: afinidade ${item.official}%${visuals.active ? `, ${modifierText(item.modifier)}` : ''}${item.isPrimary ? '. Categoria predominante' : ''}${lead ? `. Personagem de referência: ${lead.name}` : ''}`
           return (
             <button
               key={t.key}
@@ -113,15 +137,24 @@ export default function NenHexagon({ visuals, focusId = null, showPanel = true, 
                 width: `${item.size}%`,
                 '--glow': item.glow,
               }}
-              aria-pressed={selected === t.key}
-              aria-label={label}
+              ref={(el) => { nodeRefs.current[t.key] = el }}
+              role="radio"
+              aria-checked={isSelected}
+              tabIndex={t.key === tabStop ? 0 : -1}
+              aria-label={`${label}${isSelected ? '. Selecionada' : ''}`}
+              onKeyDown={(e) => onKeyDown(e, i)}
               onPointerEnter={(e) => { if (e.pointerType === 'mouse') setHovered(t.key) }}
               onPointerLeave={(e) => { if (e.pointerType === 'mouse') setHovered(null) }}
-              onFocus={() => setSelected(t.key)}
               onClick={() => setSelected(t.key)}
             >
               <NenTypeIcon nenId={t.key} scale={2} decorative className="hex-icon" />
-              <span className="hex-node-label" aria-hidden="true">{t.namePt}</span>
+              {lead && (
+                <span className={`hex-char hex-char--${SPRITE_SIDE[i]}`} aria-hidden="true">
+                  <CharacterSprite character={lead} size="hex" active={isActive} decorative />
+                  <span className="hex-char-tag">{lead.name}</span>
+                </span>
+              )}
+              <span className="hex-node-label" aria-hidden="true">{isSelected && <span className="hex-check">✓</span>}{t.namePt}</span>
             </button>
           )
         })}
@@ -147,6 +180,19 @@ export default function NenHexagon({ visuals, focusId = null, showPanel = true, 
                 )}
                 {activeItem.isPrimary && <li><span className="meta-label">Posição</span><strong>Categoria predominante</strong></li>}
               </ul>
+              {showCharacters && (
+                <div className="hex-panel-chars">
+                  <span className="meta-label">Personagens exemplares</span>
+                  <ul className="char-chips">
+                    {mainReferences(activeType.key).map((c) => (
+                      <li key={c.id} className="char-chip" title={`${CONFIDENCE[c.confidence].label}`}>
+                        <CharacterSprite character={c} size="chip" decorative />
+                        <span className="char-chip-name">{c.name}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
               <a className="link-arrow" href={`#/enciclopedia/${activeType.key}`}>Abrir ficha completa</a>
             </>
           ) : (

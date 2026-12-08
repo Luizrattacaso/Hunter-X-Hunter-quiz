@@ -28,7 +28,6 @@ export const NEN_TYPES = [
       traits: ['Simples', 'Determinados', 'Diretos'],
       text: 'Segundo Hisoka, quem tem afinidade com Reforço costuma ser simples e determinado, vai direto ao ponto e encara os problemas de frente.',
     },
-    references: ['Gon Freecss', 'Uvogin'],
   },
   {
     key: 'transformacao', registry: 2,
@@ -52,7 +51,6 @@ export const NEN_TYPES = [
       traits: ['Instáveis', 'Excêntricos', 'Dissimulados'],
       text: 'Segundo Hisoka, esse tipo tende a ser instável e excêntrico, difícil de ler e propenso a esconder as próprias intenções.',
     },
-    references: ['Killua Zoldyck', 'Hisoka'],
   },
   {
     key: 'conjuracao', registry: 3,
@@ -76,7 +74,6 @@ export const NEN_TYPES = [
       traits: ['Sérios', 'Cautelosos', 'Observadores'],
       text: 'Segundo Hisoka, esse tipo costuma ser sério e cauteloso, atento aos detalhes e ao que acontece ao redor.',
     },
-    references: ['Kurapika', 'Kite'],
   },
   {
     key: 'especializacao', registry: 6,
@@ -100,7 +97,6 @@ export const NEN_TYPES = [
       traits: ['Carismáticos', 'Reservados'],
       text: 'Segundo Hisoka, esse tipo costuma ser carismático e, ao mesmo tempo, reservado: chama atenção sem se revelar por completo.',
     },
-    references: ['Chrollo Lucilfer', 'Neferpitou'],
   },
   {
     key: 'manipulacao', registry: 5,
@@ -124,7 +120,6 @@ export const NEN_TYPES = [
       traits: ['Lógicos', 'Argumentativos', 'Independentes'],
       text: 'Segundo Hisoka, esse tipo costuma ser lógico e argumentativo, com forte senso de independência.',
     },
-    references: ['Illumi Zoldyck', 'Morel'],
   },
   {
     key: 'emissao', registry: 4,
@@ -148,7 +143,6 @@ export const NEN_TYPES = [
       traits: ['Impacientes', 'Pavio curto', 'Emotivos'],
       text: 'Segundo Hisoka, esse tipo costuma ser impaciente e de pavio curto, com emoções que vêm rápido à superfície.',
     },
-    references: ['Leorio', 'Razor'],
   },
 ]
 

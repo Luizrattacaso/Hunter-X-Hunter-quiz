@@ -16,6 +16,7 @@ a { color: inherit; }
 button, input { font: inherit; color: inherit; }
 img, svg, canvas { max-width: 100%; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
+h1:focus, h2:focus { outline: none; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .muted { color: var(--text-2); }
 .small { font-size: var(--fs-xs); }
@@ -28,5 +29,5 @@ h1, h2, h3, .eyebrow, .btn, .nav-link, .tcard-reg { font-family: var(--font-disp
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+  *, *::before, *::after { animation-duration: .001ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
 }

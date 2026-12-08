@@ -12,6 +12,8 @@ export const types = {
   especializacao:  { label: 'Especialização', icon: 'icon_especializacao' },
 }
 
+export const PROFILE_TITLE = 'Perfil comportamental segundo a teoria de Hisoka'
+
 const fig = (code, sprite) => ({
   name: `Figura original ${code}`,
   note: 'Figura original deste projeto (provisória), sem relação com personagens existentes.',
@@ -20,10 +22,10 @@ const fig = (code, sprite) => ({
 })
 
 export const characters = {
-  reforco:   [fig('R1', 'reforco_r1'), fig('R2', 'reforco_r2')],
-  transformacao:  [fig('T1', 'transformacao_t1'), fig('T2', 'transformacao_t2')],
-  conjuracao: [fig('C1', 'conjuracao_c1'), fig('C2', 'conjuracao_c2')],
-  especializacao:  [fig('S1', 'especializacao_s1'), fig('S2', 'especializacao_s2')],
-  manipulacao:    [fig('M1', 'manipulacao_m1'), fig('M2', 'manipulacao_m2')],
-  emissao:        [fig('E1', 'emissao_e1'), fig('E2', 'emissao_e2')],
+  reforco:   [fig('R1', 'reforco_r1')],
+  transformacao:  [fig('T1', 'transformacao_t1')],
+  conjuracao: [fig('C1', 'conjuracao_c1')],
+  especializacao:  [fig('S1', 'especializacao_s1')],
+  manipulacao:    [fig('M1', 'manipulacao_m1')],
+  emissao:        [fig('E1', 'emissao_e1')],
 }

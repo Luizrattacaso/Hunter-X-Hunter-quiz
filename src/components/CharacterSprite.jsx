@@ -1,9 +1,20 @@
-import PixelSprite from './PixelSprite.jsx'
-import { getSprite } from '../sprites/index.js'
+import { spriteUrl } from '../data/characterSprites.js'
 
-// 48x48 character sprite (integer scale). Shows a placeholder when the id is unknown.
-export default function CharacterSprite({ spriteId, scale = 3, label }) {
-  const sprite = getSprite(spriteId)
-  if (!sprite) return <div className="char-missing" aria-hidden="true">?</div>
-  return <PixelSprite sprite={sprite} scale={scale} label={label} className="char-sprite" />
+const initials = (name) => name.split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase()
+
+/**
+ * Pixel-art sprite of a catalogue character, or an elegant placeholder when there is none.
+ * size: 'small' | 'medium' | 'large' (fixed box, image keeps its proportions).
+ * decorative: hide from assistive tech when the name is already next to it.
+ */
+export default function CharacterSprite({ character, size = 'medium', active = false, decorative = false, className = '' }) {
+  const url = spriteUrl(character.id)
+  const cls = `csprite csprite--${size}${active ? ' is-active' : ''}${url ? '' : ' csprite--fallback'} ${className}`.trim()
+  const a11y = decorative ? { 'aria-hidden': true } : { role: 'img', 'aria-label': character.name }
+  if (!url) return <span className={cls} {...a11y}><span className="csprite-initials">{initials(character.name)}</span></span>
+  return (
+    <span className={cls} {...a11y}>
+      <img className="sprite" src={url} alt="" draggable="false" />
+    </span>
+  )
 }

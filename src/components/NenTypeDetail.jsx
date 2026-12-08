@@ -6,6 +6,7 @@ import NenHexagon from './NenHexagon.jsx'
 import NenTypeIcon from './NenTypeIcon.jsx'
 import NenTypeBadge from './NenTypeBadge.jsx'
 import WaterDivination from './WaterDivination.jsx'
+import { PROFILE_TITLE } from '../content/nenContent.js'
 import CharacterShowcase from './CharacterShowcase.jsx'
 
 // Encyclopedia entry for one category.
@@ -68,14 +69,14 @@ export default function NenTypeDetail({ nenId }) {
           <p className="muted small">Ilustração explicativa: um copo com uma folha sobre a água, sobre o qual o usuário emite aura.</p>
         </section>
         <section className="panel" aria-labelledby="d-prof">
-          <h2 className="panel-title" id="d-prof">Perfil comportamental</h2>
+          <h2 className="panel-title" id="d-prof">{PROFILE_TITLE}</h2>
           <div className="chip-row">{t.personality.traits.map((tr) => <span className="trait" key={tr}>{tr}</span>)}</div>
           <p>{t.personality.text}</p>
         </section>
       </div>
 
       <section className="panel" aria-labelledby="d-char">
-        <h2 className="panel-title" id="d-char">Personagens de referência</h2>
+        <h2 className="panel-title" id="d-char">Personagens</h2>
         <CharacterShowcase nenId={nenId} headingLevel={3} />
       </section>
 

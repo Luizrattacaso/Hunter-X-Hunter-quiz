@@ -8,6 +8,7 @@ import NenTypeIcon from './NenTypeIcon.jsx'
 import NenTypeBadge from './NenTypeBadge.jsx'
 import WaterDivination from './WaterDivination.jsx'
 import DimensionMeters from './DimensionMeters.jsx'
+import { PROFILE_TITLE } from '../content/nenContent.js'
 import CharacterShowcase from './CharacterShowcase.jsx'
 
 // "Official" affinity assessment. The Nen type comes ONLY from `profile` (calculateProfile);
@@ -105,7 +106,7 @@ export default function ResultCard({ type, identity, profile, values = null, ide
           </div>
         </section>
         <section className="panel" aria-labelledby="bh-title">
-          <h2 className="panel-title" id="bh-title">Perfil comportamental</h2>
+          <h2 className="panel-title" id="bh-title">{PROFILE_TITLE}</h2>
           <p>{primary.personality.text}</p>
           <p className="muted">{primary.characteristics}</p>
         </section>
@@ -119,7 +120,7 @@ export default function ResultCard({ type, identity, profile, values = null, ide
       <section className="cta-band">
         <div>
           <h2 className="panel-title">Conheça a fundo {primary.namePt}</h2>
-          <p className="muted">Veja a ficha completa: aplicações, teste da água, perfil e afinidades.</p>
+          <p className="muted">Veja a ficha completa: aplicações, teste da água, perfil segundo Hisoka e afinidades.</p>
         </div>
         <div className="btn-row">
           <a className="btn btn--primary" href={`#/enciclopedia/${primary.key}`}>Abrir ficha de {primary.namePt}</a>

@@ -10,7 +10,10 @@
   /* text */
   --text: #F2F2F0;
   --text-2: #A3A7B0;
-  --text-3: #737985; /* decorative / large text only (below 4.5:1 on surfaces) */
+  --text-3: #8f95a1; /* placeholders, hairlines: >= 4.5:1 on bg, bg-2 and surface */
+  --border-ui: #757b87; /* boundary of inputs/options/buttons: >= 3:1 on bg (WCAG 1.4.11) */
+  --disabled-bg: #272b33;
+  --disabled-fg: #a3a7b0; /* 5.9:1 on --disabled-bg: disabled stays readable, no WCAG exemption needed */
   --focus: #F2F2F0;
   --danger: #ff8a80;
   --ok: #8be0a4;
