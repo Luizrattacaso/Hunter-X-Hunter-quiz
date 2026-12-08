@@ -4,9 +4,9 @@
 // Order matters: it is the order of the form fields and of the serialised list.
 export const DIMENSIONS = [
   { key: 'energy',  letterIdx: 0, poles: { E: 'Extrovertido', I: 'Introvertido' }, first: 'E', title: 'Energia' },
-  { key: 'mind',    letterIdx: 1, poles: { N: 'Intuitivo', S: 'Observador' },       first: 'N', title: 'Mente' },
-  { key: 'nature',  letterIdx: 2, poles: { T: 'Pensativo', F: 'Emotivo' },          first: 'T', title: 'Natureza' },
-  { key: 'tactics', letterIdx: 3, poles: { J: 'Julgador', P: 'Prospectivo' },       first: 'J', title: 'Táticas' },
+  { key: 'mind',    letterIdx: 1, poles: { N: 'Intuitivo', S: 'Realista' },       first: 'N', title: 'Mente' },
+  { key: 'nature',  letterIdx: 2, poles: { T: 'Analítico', F: 'Emocional' },          first: 'T', title: 'Natureza' },
+  { key: 'tactics', letterIdx: 3, poles: { J: 'Planejador', P: 'Desbravador' },       first: 'J', title: 'Abordagem' },
   { key: 'identity', letterIdx: null, poles: { A: 'Assertivo', T: 'Turbulento' },   first: 'A', title: 'Identidade' },
 ]
 

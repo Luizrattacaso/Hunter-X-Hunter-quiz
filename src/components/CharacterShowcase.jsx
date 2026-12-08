@@ -3,7 +3,6 @@ import { NEN_BY_KEY } from '../data/nenTypes.js'
 import { CONFIDENCE, SPRITE_STATUS, SPRITE_OK, mainReferences, uncertainReferences } from '../data/nenCharacters.js'
 import { hasSprite } from '../data/characterSprites.js'
 import CharacterSprite from './CharacterSprite.jsx'
-import CharacterCard from './CharacterCard.jsx'
 
 function ConfidenceTag({ value }) {
   const c = CONFIDENCE[value]
@@ -64,16 +63,6 @@ export default function CharacterShowcase({ nenId, headingLevel = 3 }) {
           <div key={k}><dt><ConfidenceTag value={k} /></dt><dd>{c.help}</dd></div>
         ))}
       </dl>
-
-      <details className="ref-uncertain">
-        <summary>Figuras originais do projeto (genéricas)</summary>
-        <p className="muted small">
-          Figuras originais, genéricas e provisórias da categoria. Não representam nenhum dos personagens listados acima.
-        </p>
-        {list.length === 0 ? <p className="muted">Em breve.</p> : (
-          <ul className="char-list">{list.map((c) => <CharacterCard key={c.name} character={c} />)}</ul>
-        )}
-      </details>
     </div>
   )
 }

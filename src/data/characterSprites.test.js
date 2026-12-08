@@ -19,7 +19,6 @@ describe('sprite name matching', () => {
   it('never matches a partial or ambiguous name', () => {
     expect(matchSprite('Zoldyck')).toBeNull() // single word that is a surname, not a first name
     expect(matchSprite('Killua Freecss')).toBeNull() // shares only a word with a file
-    expect(matchSprite('Uvogin')).toBeNull()
     expect(matchSprite('Zoldyck', ['Killua Zoldyck', 'Illumi Zoldyck'])).toBeNull()
     expect(matchSprite('Killua', ['Killua Zoldyck', 'Killua Other'])).toBeNull() // ambiguous first name
   })
@@ -47,14 +46,15 @@ describe('explicit sprite table', () => {
   })
   it('has the reviewed identities (guards against swapped files)', () => {
     const t = Object.fromEntries(SPRITE_TABLE.map((r) => [r.characterId, r.sprite]))
-    expect(t).toMatchObject({ gon: 'Gon Freecss.png', killua: 'Killua Zoldyck.png', hisoka: 'Hisoka Morow.png', kurapika: 'Kurapika.png', illumi: 'Illumi Zoldyck.png', chrollo: 'Chrollo Lucilfer.png' })
+    expect(t).toMatchObject({ gon: 'Gon Freecss.png', killua: 'Killua Zoldyck.png', hisoka: 'Hisoka Morow.png', kurapika: 'Kurapika.png', illumi: 'Illumi Zoldyck.png', chrollo: 'Chrollo Lucilfer.png', uvogin: 'Uvogin.png', neferpitou: 'Neferpitou.png', morel: 'Morel.png' })
   })
   it('characters without a PNG fall back (no wrong image is borrowed)', () => {
-    for (const id of ['uvogin', 'neferpitou', 'morel', 'razor']) expect(hasSprite({ id })).toBe(false)
+    for (const id of ['razor']) expect(hasSprite({ id })).toBe(false)
+    for (const id of ['uvogin', 'neferpitou', 'morel']) expect(hasSprite({ id })).toBe(true)
     expect(spriteUrl('gon')).toBeTruthy()
   })
   it('leaves unused files unassigned instead of guessing', () => {
     const used = new Set(SPRITE_TABLE.map((r) => fileOf(r.sprite)))
-    expect(onDisk.filter((f) => !used.has(f)).sort()).toEqual(['Meruem.png', 'Youpi.png', 'Zeno Zoldyck.png'])
+    expect(onDisk.filter((f) => !used.has(f)).sort()).toEqual(['Knuckle.png', 'Meruem.png', 'Shizuku Murasaki.png', 'Youpi.png'])
   })
 })
