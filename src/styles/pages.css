@@ -24,6 +24,12 @@
 .hero-title { font-size: var(--fs-3xl); font-weight: 700; line-height: .95; text-transform: uppercase; letter-spacing: .01em; margin: var(--s-3) 0 var(--s-4); }
 .hero-lead { color: var(--text-2); font-size: var(--fs-lg); max-width: 52ch; margin-bottom: var(--s-5); }
 .hero-visual { max-width: 460px; width: 100%; margin: 0 auto; }
+.hero-visual .hex-wrap { grid-template-columns: 1fr; }
+.hero-visual .hex { max-width: none; }
+@media (min-width: 900px) {
+  /* Right edge sits on the content's right edge (the menu's right edge) and the centre on the "Início" link. */
+  .hero-visual { max-width: 474px; margin: 0; justify-self: end; }
+}
 .section { margin-top: var(--s-8); }
 .section-title { font-size: 1.75rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; margin-bottom: var(--s-4); }
 .steps { display: grid; gap: var(--s-4); }
@@ -91,7 +97,7 @@
   .entry-nav a:last-child { text-align: right; border-left: 1px solid var(--border); border-right: 3px solid var(--nen); }
 }
 @media (min-width: 900px) {
-  .hero { grid-template-columns: 1.1fr .9fr; padding-top: var(--s-7); }
+  .hero { grid-template-columns: 1fr 1fr; padding-top: var(--s-7); }
   .grid-2 { grid-template-columns: 1fr 1fr; }
   .hex-wrap { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); }
   .hex-icon { width: 64px; height: 64px; }
