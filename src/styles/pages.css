@@ -109,3 +109,5 @@
 @media (min-width: 1200px) {
   .cards { grid-template-columns: repeat(3, 1fr); }
 }
+
+.latent-badge { margin: var(--s-2) 0 0; font-size: 0.9rem; opacity: 0.85; border-left: 2px solid currentColor; padding-left: var(--s-2); }

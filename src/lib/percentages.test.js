@@ -57,3 +57,31 @@ describe('URL serialisation', () => {
     expect(decodeValues(null)).toEqual([null, null, null, null, null])
   })
 })
+
+import { toAxisVector, OMITTED_MAGNITUDE } from './percentages.js'
+describe('toAxisVector (5-axis user vector)', () => {
+  it('maps letters to signs on E, N, T, J, A', () => {
+    expect(toAxisVector('ENFJ', 'T', null)).toEqual([OMITTED_MAGNITUDE, OMITTED_MAGNITUDE, -OMITTED_MAGNITUDE, OMITTED_MAGNITUDE, -OMITTED_MAGNITUDE].map((x) => x))
+    expect(toAxisVector('ISFP', 'A', null)[4]).toBeCloseTo(OMITTED_MAGNITUDE)
+  })
+  it('maps 50% to 0 and 100% on the chosen pole to ±1', () => {
+    expect(toAxisVector('INTJ', 'A', [50, 50, 50, 50, 50])).toEqual([0, 0, 0, 0, 0])
+    // INTJ's second letter is N (first pole), so 100% on it is +1.
+    expect(toAxisVector('INTJ', 'A', [null, 100, null, null, null])[1]).toBeCloseTo(1)
+    expect(toAxisVector('ENTJ', 'A', [100, null, null, null, null])[0]).toBeCloseTo(1)
+  })
+  it('inverts the sign when the user types a value below 50%', () => {
+    // E at 30% means the user is more I than E: the energy axis points to I (negative).
+    expect(toAxisVector('ENTJ', 'A', [30, null, null, null, null])[0]).toBeCloseTo(-0.4)
+  })
+  it('omitted values use the 70% magnitude; identity missing gives 0', () => {
+    expect(toAxisVector('INTJ', null, null)[4]).toBe(0)
+    expect(toAxisVector('INTJ', null, [null, null, null, null, null])).toEqual([-0.4, 0.4, 0.4, 0.4, 0])
+  })
+  it('clamps out-of-range values', () => {
+    expect(toAxisVector('ENTJ', 'A', [500, null, null, null, null])[0]).toBeCloseTo(1)
+  })
+  it('decodeValues keeps empty fields as null, so they fall back to the default', () => {
+    expect(decodeValues('62,71,,55,70')).toEqual([62, 71, null, 55, 70])
+  })
+})

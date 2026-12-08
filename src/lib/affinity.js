@@ -1,70 +1,155 @@
-// Single place that maps 16Personalities dimension percentages → visual influence on the hexagon.
+// Hexagon presentation and the affinity classification.
 //
-// Rules (product decision):
-//  * It only changes PRESENTATION (node size, glow, connection strength, order of nearby affinities).
-//  * It never changes the official Nen type: `primary` always comes from calculateProfile.
-//  * No percentages → every modifier is 0 and the hexagon is the plain official profile.
+//  1. classifyAffinity: from the psychological scores, decides whether the user is a pure type, a type
+//     leaning toward one neighbour, or a dual/hybrid between two neighbours. Produces `delta` in [0, 0.5],
+//     the distance travelled from the primary toward the favoured neighbour along the ring.
+//  2. canonicalPercentages: continuous efficiency on the ring. The position is `primary + dir * delta`,
+//     and each category's efficiency falls 20 points per hexagon step from that position.
+//     Values are normalised to the primary (100 exactly). Especialização is 0% unless it is the primary.
 //
-// WORKING PROPOSAL (like src/data/mbtiMatrix.js): the weights below are derived from Hisoka's
-// personality descriptions and are meant to be tuned. Each weight says how much leaning toward
-// the dimension's FIRST pole (E, N, T, J, A) pulls toward a category; negative = the opposite pole.
-import { NEN_TYPES } from '../data/nenTypes.js'
-import { DIMENSIONS } from './percentages.js'
+// The official primary comes from calculateProfile (scoring.js). Nothing here changes it.
+import { NEN_TYPES, NEN_BY_KEY } from '../data/nenTypes.js'
 
-export const DIMENSION_WEIGHTS = {
-  //                energy mind  nature tactics identity
-  reforco:        [  0.4, -0.5,  0.2,   0.3,    0.6 ],  // simples, determinados, diretos
-  transformacao:  [  0.2,  0.5,  0.0,  -0.6,   -0.6 ],  // instáveis, excêntricos, dissimulados
-  conjuracao:     [ -0.5, -0.3,  0.3,   0.6,   -0.3 ],  // sérios, cautelosos, observadores
-  especializacao: [ -0.2,  0.6, -0.3,  -0.1,    0.2 ],  // carismáticos, reservados
-  manipulacao:    [ -0.2,  0.2,  0.7,   0.2,    0.5 ],  // lógicos, argumentativos, independentes
-  emissao:        [  0.5,  0.0, -0.6,  -0.4,   -0.2 ],  // impacientes, pavio curto, emotivos
-}
+const SPECIALIZATION = 'especializacao'
+const RING = NEN_TYPES.map((t) => t.key) // hexagon order, clockwise from the top
+const RAW_STEP = 20 // efficiency points lost per hexagon step
+const LATENT_GAP = 0.12
+const PURE_BELOW = 0.15
+const LEANING_BELOW = 0.35
 
-// How strongly the modifier moves an intensity (±35%), and the visual ranges.
-export const MAX_SHIFT = 0.35
+// Floor for categories that have efficiency > 0. Efficiency 0% gets intensity 0 (no floor).
 export const MIN_INTENSITY = 0.2
 export const NODE_SIZE = { min: 19, max: 26 } // % of the hexagon box (diameter)
 
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n))
 
-// Signed lean of one dimension toward its FIRST pole, in [-1, 1].
-// pct is the percentage the user reads for THEIR pole; 50 = neutral (and the default).
-export function dimensionLean(pct, pole, firstPole) {
-  if (pct === null || pct === undefined || !pole) return 0
-  const toward = (clamp(pct, 0, 100) - 50) / 50 // lean toward the user's own pole
-  const lean = pole === firstPole ? toward : -toward
-  return lean === 0 ? 0 : lean // avoid -0
+// Hexagon steps between two categories (0 = same, 1 = adjacent, 2, 3 = opposite).
+export function hexDistance(keyA, keyB) {
+  const a = RING.indexOf(keyA)
+  const b = RING.indexOf(keyB)
+  const d = Math.abs(a - b)
+  return Math.min(d, RING.length - d)
 }
 
-// modifier per category in [-1, 1] (0 when nothing was provided).
-export function categoryModifiers(values, poles) {
-  const leans = DIMENSIONS.map((d, i) => dimensionLean(values?.[i], poles?.[i], d.first))
-  return Object.fromEntries(
-    NEN_TYPES.map((t) => {
-      const w = DIMENSION_WEIGHTS[t.key]
-      const total = w.reduce((s, x) => s + Math.abs(x), 0)
-      const sum = w.reduce((s, x, i) => s + x * leans[i], 0)
-      return [t.key, total > 0 ? clamp(sum / total, -1, 1) : 0]
-    })
-  )
+// Neighbours (counter-clockwise previous / clockwise next) of a category in the hexagon.
+export function adjacentKeys(key) {
+  const i = RING.indexOf(key)
+  const n = RING.length
+  return [RING[(i + n - 1) % n], RING[(i + 1) % n]]
+}
+
+// True when Especialização is only latent for this primary (Conjuração or Manipulação, per the canon).
+export const hasLatentSpecialization = (primary) => primary === 'conjuracao' || primary === 'manipulacao'
+
+// Active neighbours: Especialização is never an active neighbour unless it is the primary itself.
+function activeNeighbours(primary) {
+  return adjacentKeys(primary).filter((k) => k !== SPECIALIZATION || primary === SPECIALIZATION)
+}
+
+/**
+ * Classifies the profile from the psychological scores. Returns:
+ *  mode: 'pure' (delta < 0.15) · 'leaning' (< 0.35) · 'dual' (>= 0.35)
+ *  secondary: favoured neighbour when mode !== 'pure', else null
+ *  delta: distance toward the favoured neighbour, 3 decimals, in [0, 0.5]
+ *  dir: +1 when the favoured neighbour is clockwise of the primary, -1 otherwise
+ *  hasLatentSpecialization, label (Portuguese text for the result card)
+ */
+export function classifyAffinity(scores, primary) {
+  if (!primary) {
+    return { primary: null, mode: 'pure', secondary: null, delta: 0, dir: 1, hasLatentSpecialization: false, label: '' }
+  }
+  const sp = scores[primary]
+  const active = activeNeighbours(primary)
+  let fav
+  let delta
+  if (active.length === 2) {
+    const [prev, next] = active
+    fav = scores[prev] >= scores[next] ? prev : next
+    const other = fav === prev ? next : prev
+    delta = 0.5 * clamp((scores[fav] - scores[other]) / ((sp - scores[other]) + 1e-6), 0, 1)
+  } else {
+    fav = active[0]
+    const gap = Math.max(0, sp - scores[fav])
+    delta = 0.5 * Math.exp(-gap / 0.14)
+  }
+  delta = Math.round(delta * 1000) / 1000
+  const mode = delta < PURE_BELOW ? 'pure' : delta < LEANING_BELOW ? 'leaning' : 'dual'
+  const secondary = mode === 'pure' ? null : fav
+  const dir = fav === RING[(RING.indexOf(primary) + 1) % RING.length] ? 1 : -1
+  const latent = hasLatentSpecialization(primary) && (sp - scores[SPECIALIZATION]) < LATENT_GAP
+
+  const P = NEN_BY_KEY[primary].namePt
+  const S = secondary ? NEN_BY_KEY[secondary].namePt : null
+  const label = mode === 'pure' ? `${P} (Puro)`
+    : mode === 'leaning' ? `${P} com inclinação para ${S}`
+      : `Híbrido: ${P} & ${S}`
+
+  return { primary, mode, secondary, delta, dir, hasLatentSpecialization: latent, label }
+}
+
+/**
+ * Continuous efficiency of every category, given the primary and the classification.
+ * Without a classification the position is the primary itself (the pure, integer-step layout).
+ */
+export function canonicalPercentages(primary, affinity = null) {
+  if (!primary) return Object.fromEntries(RING.map((k) => [k, 0]))
+  const delta = affinity?.delta ?? 0
+  const dir = affinity?.dir ?? 1
+  const pos = (RING.indexOf(primary) + dir * delta + RING.length) % RING.length
+  const rawPrimary = 100 - RAW_STEP * delta
+  return Object.fromEntries(RING.map((k, i) => {
+    if (k === SPECIALIZATION && primary !== SPECIALIZATION) return [k, 0]
+    const raw = Math.abs(pos - i)
+    const dist = Math.min(raw, RING.length - raw)
+    const rawEff = 100 - RAW_STEP * dist
+    return [k, Math.round((rawEff / rawPrimary) * 1000) / 10] // one decimal, primary closes at 100
+  }))
+}
+
+// Brazilian Portuguese percent: "100%", "89,5%" (no ",0" for integers).
+export function formatPct(v) {
+  return Number.isInteger(v) ? `${v}%` : `${v.toFixed(1).replace('.', ',')}%`
+}
+
+// Structural (NOT statistical) profile used by the encyclopedia: how close each category sits in the
+// hexagon to `key`. Only drives geometry — the UI labels it as proximity, not as a score.
+const PROXIMITY = [100, 70, 45, 30]
+export function structuralProfile(key) {
+  const percentages = Object.fromEntries(NEN_TYPES.map((t) => [t.key, PROXIMITY[hexDistance(key, t.key)]]))
+  return { primary: key, percentages, scores: percentages, affinityProfile: null }
+}
+
+// Neutral profile for decorative use: no category stands out.
+export function showcaseProfile() {
+  const percentages = Object.fromEntries(NEN_TYPES.map((t) => [t.key, 80]))
+  return { primary: null, percentages, scores: percentages, affinityProfile: null }
+}
+
+// Role of a category in the user's profile, used for labels.
+function roleOf(id, primary, secondary, percentages) {
+  if (id === primary) return 'primary'
+  if (percentages[id] === 0) return 'latent'
+  if (id === secondary) return 'secondary'
+  return hexDistance(primary, id) === 1 ? 'neighbor' : 'distant'
 }
 
 // Visual state for each category.
-// profile: result of calculateProfile. values/poles: optional percentages.
-export function computeAffinityVisuals(profile, values = null, poles = null) {
-  const active = !!values && values.some((v) => v !== null && v !== undefined)
-  const mods = active ? categoryModifiers(values, poles) : Object.fromEntries(NEN_TYPES.map((t) => [t.key, 0]))
+// profile: result of calculateProfile (percentages, scores, primary, affinityProfile).
+// personalised: true when the user typed at least one percentage (only changes the copy in the UI).
+export function computeAffinityVisuals(profile, personalised = false) {
+  const percentages = profile.percentages ?? {}
+  const secondary = profile.affinityProfile?.secondary ?? null
 
   const items = NEN_TYPES.map((t, order) => {
-    const base = (profile.percentages[t.key] ?? 0) / 100
-    const intensity = clamp(base * (1 + MAX_SHIFT * mods[t.key]), MIN_INTENSITY, 1)
+    const official = percentages[t.key] ?? 0
+    const base = official / 100
+    const intensity = base === 0 ? 0 : clamp(base, MIN_INTENSITY, 1)
     return {
       id: t.key,
       order,
-      official: profile.percentages[t.key] ?? 0,
+      official,
       score: profile.scores?.[t.key] ?? 0,
-      modifier: mods[t.key],
+      role: roleOf(t.key, profile.primary, secondary, percentages),
       intensity,
       size: NODE_SIZE.min + (NODE_SIZE.max - NODE_SIZE.min) * intensity,
       glow: 0.12 + 0.78 * intensity,
@@ -77,39 +162,10 @@ export function computeAffinityVisuals(profile, values = null, poles = null) {
   const link = (a, b) => Math.sqrt(byId[a].intensity * byId[b].intensity)
 
   // Nearby affinities: everything but the official primary, strongest first.
-  // Ties fall back to the official score, then to the Nen order.
+  // Categories with 0% (latent Especialização) are not listed.
   const nearby = items
-    .filter((i) => !i.isPrimary)
+    .filter((i) => !i.isPrimary && i.official > 0)
     .sort((a, b) => b.intensity - a.intensity || b.score - a.score || a.order - b.order)
 
-  return { active, items, byId, link, nearby, primary: profile.primary }
-}
-
-// Hexagon steps between two categories (0 = same, 1 = adjacent, 2, 3 = opposite).
-export function hexDistance(keyA, keyB) {
-  const a = NEN_TYPES.findIndex((t) => t.key === keyA)
-  const b = NEN_TYPES.findIndex((t) => t.key === keyB)
-  const d = Math.abs(a - b)
-  return Math.min(d, NEN_TYPES.length - d)
-}
-
-// Neighbours (clockwise previous / next) of a category in the hexagon.
-export function adjacentKeys(key) {
-  const i = NEN_TYPES.findIndex((t) => t.key === key)
-  const n = NEN_TYPES.length
-  return [NEN_TYPES[(i + n - 1) % n].key, NEN_TYPES[(i + 1) % n].key]
-}
-
-// Structural (NOT statistical) profile used by the encyclopedia: how close each category sits in the
-// hexagon to `key`. Only drives geometry — the UI labels it as proximity, not as a score.
-const PROXIMITY = [100, 70, 45, 30]
-export function structuralProfile(key) {
-  const percentages = Object.fromEntries(NEN_TYPES.map((t) => [t.key, PROXIMITY[hexDistance(key, t.key)]]))
-  return { primary: key, percentages, scores: percentages }
-}
-
-// Neutral profile for decorative use: no category stands out.
-export function showcaseProfile() {
-  const percentages = Object.fromEntries(NEN_TYPES.map((t) => [t.key, 80]))
-  return { primary: null, percentages, scores: percentages }
+  return { active: !!personalised, items, byId, link, nearby, primary: profile.primary, affinityProfile: profile.affinityProfile ?? null }
 }
